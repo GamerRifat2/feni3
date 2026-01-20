@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BNP Election Campaign Frame</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Hind Siliguri', sans-serif;
+            background: linear-gradient(135deg, #e0eafc 0%, #cfdef3 100%);
+        }
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.90);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.7);
+            box-shadow: 0 10px 40px -5px rgba(0, 85, 50, 0.1);
+        }
+        canvas {
+            box-shadow: 0 20px 40px -5px rgba(0, 0, 0, 0.15);
+            background-color: #ffffff;
+            max-width: 100%;
+            height: auto;
+            cursor: move;
+        }
+        /* Custom Range Slider */
+        input[type=range] {
+            -webkit-appearance: none; 
+            background: transparent; 
+        }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 24px;
+            width: 24px;
+            border-radius: 50%;
+            background: #006a4e;
+            border: 3px solid white;
+            margin-top: -10px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+            cursor: pointer;
+            transition: transform 0.1s;
+        }
+        input[type=range]::-webkit-slider-thumb:hover {
+            transform: scale(1.1);
+        }
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 6px;
+            cursor: pointer;
+            background: #d1d5db;
+            border-radius: 3px;
+        }
+        .animate-fade-in-down {
+            animation: fadeInDown 0.8s ease-out;
+        }
+        @keyframes fadeInDown {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-center py-10 px-4 text-gray-800">
+
+    <!-- Header -->
+    <header class="text-center mb-8 animate-fade-in-down">
+        <!-- Text replaced with Image as requested -->
+        <!-- Ensure your file is named 'header.png' and is in the same folder -->
+        <img src="header.png" alt="Header Image" class="mx-auto max-h-40 object-contain drop-shadow-md">
+    </header>
+
+    <!-- Main Card -->
+    <div class="glass-panel p-6 md:p-8 rounded-[2rem] w-full max-w-6xl flex flex-col lg:flex-row gap-8 items-start">
+        
+        <!-- Left Column: Canvas -->
+        <div class="w-full lg:w-3/5 flex flex-col items-center">
+            <div class="relative w-full aspect-square rounded-2xl overflow-hidden shadow-2xl bg-white border border-gray-100 group ring-4 ring-white">
+                <canvas id="frameCanvas" width="1080" height="1080" class="w-full h-full object-contain"></canvas>
+                
+                <!-- Overlay Hint -->
+                <div id="dragHint" class="absolute inset-0 flex items-center justify-center pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                    <span class="bg-black/60 text-white px-4 py-2 rounded-full text-sm font-semibold backdrop-blur-md shadow-lg transform translate-y-4 group-hover:translate-y-0 transition-transform">Drag to Reposition Photo</span>
+                </div>
+
+                <!-- Empty State Placeholder -->
+                <div id="placeholderText" class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none text-gray-400 bg-gray-50 z-10">
+                    <div class="w-20 h-20 bg-gray-100 rounded-full flex items-center justify-center mb-4 border-2 border-dashed border-gray-300">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                        </svg>
+                    </div>
+                    <span class="font-bold text-gray-500">Upload Your Photo</span>
+                    <span class="text-xs text-gray-400 mt-1">1080 x 1080px recommended</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Column: Controls -->
+        <div class="w-full lg:w-2/5 flex flex-col justify-center space-y-6">
+            
+            <!-- 1. Upload Main Photo -->
+            <div class="space-y-2">
+                <label class="block text-xs font-bold text-gray-400 uppercase tracking-widest">1. Your Photo</label>
+                <label class="flex flex-col items-center justify-center w-full h-32 border-2 border-dashed border-gray-300 rounded-2xl cursor-pointer hover:bg-green-50/50 hover:border-[#006a4e] transition-all group relative overflow-hidden bg-white">
+                    <div class="flex flex-col items-center justify-center pt-3 pb-4 relative z-10">
+                         <svg class="w-8 h-8 text-gray-400 group-hover:text-[#006a4e] mb-2 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path></svg>
+                        <p class="text-sm font-semibold text-gray-600 group-hover:text-[#006a4e]">Select Portrait</p>
+                    </div>
+                    <input type="file" id="imageUpload" accept="image/*" class="hidden" />
+                </label>
+            </div>
+
+            <!-- 2. Adjustment Controls -->
+            <div class="space-y-2">
+                 <div class="flex justify-between items-end">
+                    <label class="text-xs font-bold text-gray-400 uppercase tracking-widest">2. Adjust Zoom</label>
+                </div>
+                <div class="bg-white p-4 rounded-xl border border-gray-200 shadow-sm">
+                    <div class="flex items-center gap-3">
+                        <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 12H4"></path></svg>
+                        <input type="range" id="scaleSlider" min="0.5" max="3" step="0.01" value="1" class="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer">
+                        <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="grid grid-cols-10 gap-3 pt-4">
+                <button id="resetBtn" class="col-span-3 py-3 rounded-xl bg-white border border-gray-300 text-gray-600 font-bold hover:bg-gray-50 hover:text-gray-900 transition flex items-center justify-center shadow-sm">
+                   Reset
+                </button>
+                <button id="downloadBtn" class="col-span-7 py-3 rounded-xl bg-[#006a4e] text-white font-bold shadow-lg shadow-green-900/20 hover:bg-[#00523c] hover:shadow-green-900/30 hover:-translate-y-0.5 transform transition flex items-center justify-center gap-2 text-base">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+                    Download Frame
+                </button>
+            </div>
+            
+            <p class="text-center text-[10px] text-gray-400 mt-4 leading-relaxed">
+                Ensure "logo.png", "symbol.png" and "header.png" are in the folder.
+            </p>
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('frameCanvas');
+        const ctx = canvas.getContext('2d');
+        const uploadInput = document.getElementById('imageUpload');
+        const scaleSlider = document.getElementById('scaleSlider');
+        const downloadBtn = document.getElementById('downloadBtn');
+        const resetBtn = document.getElementById('resetBtn');
+        const placeholderText = document.getElementById('placeholderText');
+        const dragHint = document.getElementById('dragHint');
+
+        // State variables
+        let userImage = null;
+        let customSymbolImage = new Image(); // For bottom symbol
+        let partyLogoImage = new Image();    // For top logo
+        let imageX = 0;
+        let imageY = 0;
+        let imageScale = 1;
+        let isDragging = false;
+        let startX, startY;
+
+        // Constants
+        const CANVAS_SIZE = 1080;
+        const PRIMARY_COLOR = '#006a4e';
+        const SECONDARY_COLOR = '#f42a41';
+
+        // Load external assets
+        customSymbolImage.src = 'symbol.png';
+        partyLogoImage.src = 'logo.png';
+
+        // Redraw when assets load
+        customSymbolImage.onload = () => draw();
+        partyLogoImage.onload = () => draw();
+
+
+        function initCanvas() {
+            draw();
+        }
+
+        function drawPaddySymbol(ctx, x, y, size, opacity = 1) {
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.scale(size/100, size/100);
+            ctx.globalAlpha = opacity;
+
+            // Simplified styling for modern look
+            ctx.fillStyle = "#FFD700"; // Gold
+            
+            // Stalk
+            ctx.beginPath();
+            ctx.moveTo(0, 60);
+            ctx.quadraticCurveTo(10, 0, 0, -60);
+            ctx.lineWidth = 4;
+            ctx.strokeStyle = "#FFD700";
+            ctx.stroke();
+
+            // Grains
+            for(let i = -50; i < 50; i+=16) {
+                ctx.beginPath();
+                ctx.ellipse(-12, i, 10, 5, 25 * Math.PI/180, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.beginPath();
+                ctx.ellipse(12, i + 8, 10, 5, -25 * Math.PI/180, 0, Math.PI * 2);
+                ctx.fill();
+            }
+            
+            ctx.restore();
+        }
+
+        function draw() {
+            // 1. Clear & Background
+            ctx.clearRect(0, 0, CANVAS_SIZE, CANVAS_SIZE);
+            ctx.fillStyle = "#ffffff";
+            ctx.fillRect(0, 0, CANVAS_SIZE, CANVAS_SIZE);
+
+            // 2. User Image
+            if (userImage) {
+                placeholderText.style.display = 'none';
+                dragHint.style.display = 'none'; 
+                
+                ctx.save();
+                const centerX = CANVAS_SIZE / 2;
+                const centerY = CANVAS_SIZE / 2;
+                ctx.translate(centerX + imageX, centerY + imageY);
+                ctx.scale(imageScale, imageScale);
+                ctx.drawImage(userImage, -userImage.width / 2, -userImage.height / 2);
+                ctx.restore();
+            } else {
+                placeholderText.style.display = 'flex';
+                // Draw a dummy pattern background when empty
+                ctx.fillStyle = "#f8f9fa";
+                ctx.fillRect(0,0, CANVAS_SIZE, CANVAS_SIZE);
+            }
+
+            // 3. Modern Frame Overlay
+            drawModernFrame();
+        }
+
+        function drawModernFrame() {
+            const width = CANVAS_SIZE;
+            const height = CANVAS_SIZE;
+
+            // --- 1. GRADIENT FADE OVERLAY (The "Modern" touch) ---
+            // Instead of a solid block, we fade from dark green to transparent
+            const gradientHeight = 500;
+            const grad = ctx.createLinearGradient(0, height, 0, height - gradientHeight);
+            grad.addColorStop(0, "rgba(0, 65, 40, 1)");   // Deep Green at bottom
+            grad.addColorStop(0.4, "rgba(0, 106, 78, 0.9)"); // BNP Green
+            grad.addColorStop(1, "rgba(0, 106, 78, 0)");     // Transparent top
+            
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, height - gradientHeight, width, gradientHeight);
+
+            // --- 2. GEOMETRIC ACCENTS ---
+            
+            // Top Right Corner Accent (Green)
+            ctx.beginPath();
+            ctx.moveTo(width, 0);
+            ctx.lineTo(width - 250, 0);
+            ctx.lineTo(width, 250);
+            ctx.closePath();
+            ctx.fillStyle = PRIMARY_COLOR;
+            ctx.fill();
+
+            // Top Right Inner Accent (Red)
+            ctx.beginPath();
+            ctx.moveTo(width, 0);
+            ctx.lineTo(width - 120, 0);
+            ctx.lineTo(width, 120);
+            ctx.closePath();
+            ctx.fillStyle = SECONDARY_COLOR;
+            ctx.fill();
+            
+            // --- Campaign Year Text REMOVED ---
+
+            // --- 3. WATERMARK (Faint background symbol) ---
+            if (customSymbolImage && customSymbolImage.complete && customSymbolImage.naturalHeight !== 0) {
+                ctx.save();
+                ctx.globalAlpha = 0.15;
+                const wmSize = 300;
+                ctx.drawImage(customSymbolImage, width - 350, 150, wmSize, wmSize);
+                ctx.restore();
+            } else {
+                drawPaddySymbol(ctx, width - 150, 200, 150, 0.15); 
+            }
+
+            // --- 4. TEXT CONTENT & TOP LOGO ---
+
+            const headerBadgeX = 40;
+            const headerBadgeY = 40;
+            const headerBadgeW = 750; 
+            const headerBadgeH = 180; // Reduced height slightly since one line is gone
+            
+            // Draw a badge for the top text/logo
+            ctx.beginPath();
+            ctx.roundRect(headerBadgeX, headerBadgeY, headerBadgeW, headerBadgeH, 35);
+            ctx.fillStyle = "rgba(255, 255, 255, 0.95)";
+            ctx.shadowColor = "rgba(0,0,0,0.15)";
+            ctx.shadowBlur = 15;
+            ctx.fill();
+            ctx.shadowBlur = 0; // Reset shadow
+
+            // LOGIC: If Party Logo exists, draw it inside the badge
+            let textStartX = headerBadgeX + 30;
+            
+            if (partyLogoImage && partyLogoImage.complete && partyLogoImage.naturalHeight !== 0) {
+                // Determine logo fit dimensions
+                const maxLogoH = headerBadgeH - 40; 
+                const maxLogoW = 110; 
+                const logoRatio = partyLogoImage.width / partyLogoImage.height;
+                let dw = maxLogoW;
+                let dh = maxLogoW / logoRatio;
+                
+                if (dh > maxLogoH) {
+                    dh = maxLogoH;
+                    dw = dh * logoRatio;
+                }
+                
+                ctx.drawImage(partyLogoImage, headerBadgeX + 25, headerBadgeY + (headerBadgeH - dh)/2, dw, dh);
+                textStartX = headerBadgeX + dw + 40;
+            } 
+
+            // CANDIDATE TEXT LOGIC
+            ctx.textAlign = "left";
+            
+            // Line 1: Party Name REMOVED
+
+            // Line 2: Candidate Name (Large Green - Re-centered)
+            ctx.fillStyle = PRIMARY_COLOR; 
+            ctx.font = "bold 55px 'Hind Siliguri', sans-serif";
+            ctx.fillText("আব্দুল আউয়াল মিন্টু", textStartX, headerBadgeY + 85);
+
+            // Line 3: Constituency & Areas (Red - Re-centered)
+            ctx.fillStyle = SECONDARY_COLOR; 
+            ctx.font = "bold 32px 'Hind Siliguri', sans-serif";
+            // Formatting the specific areas requested
+            ctx.fillText("ফেনী-৩: দাগনভূঞা ও সোনাগাজী", textStartX, headerBadgeY + 135);
+
+
+            // Bottom Main Slogan
+            ctx.textAlign = "right";
+            ctx.shadowColor="rgba(0,0,0,0.4)";
+            ctx.shadowBlur=15;
+            ctx.shadowOffsetY=5;
+            
+            ctx.fillStyle = "#ffffff";
+            ctx.font = "bold 90px 'Hind Siliguri', sans-serif";
+            ctx.fillText("সবার আগে", width - 60, height - 260); // Sabar Age
+            
+            ctx.font = "800 130px 'Hind Siliguri', sans-serif";
+            ctx.fillStyle = "#FFD700"; // Gold color for emphasis
+            ctx.fillText("বাংলাদেশ", width - 60, height - 130); // Bangladesh
+            
+            // Restore shadow
+            ctx.shadowBlur = 0;
+            ctx.shadowOffsetY = 0;
+
+            // --- 5. SYMBOL & BADGE (Bottom Left) ---
+            const centerX = 180;
+            const centerY = height - 180;
+            const radius = 130;
+            
+            // White circle container
+            ctx.beginPath();
+            ctx.arc(centerX, centerY, radius, 0, Math.PI*2);
+            ctx.fillStyle = "white";
+            ctx.shadowColor = "rgba(0,0,0,0.3)";
+            ctx.shadowBlur = 20;
+            ctx.fill();
+            
+            // Inner Red ring
+            ctx.beginPath();
+            ctx.arc(centerX, centerY, 120, 0, Math.PI*2);
+            ctx.strokeStyle = SECONDARY_COLOR;
+            ctx.lineWidth = 4;
+            ctx.stroke();
+
+            // THE SYMBOL Logic:
+            if (customSymbolImage && customSymbolImage.complete && customSymbolImage.naturalHeight !== 0) {
+                // If user uploaded a symbol, draw it scaled to fit
+                ctx.save();
+                ctx.beginPath();
+                ctx.arc(centerX, centerY, 115, 0, Math.PI * 2); 
+                ctx.clip();
+                
+                const symbolSize = 210; // Increased to fill space better
+                // Preserve aspect ratio
+                const sRatio = customSymbolImage.width / customSymbolImage.height;
+                let sW = symbolSize;
+                let sH = symbolSize;
+                if(sRatio > 1) sH = sW / sRatio;
+                else sW = sH * sRatio;
+                
+                ctx.drawImage(customSymbolImage, centerX - sW/2, centerY - sH/2, sW, sH);
+                ctx.restore();
+            } else {
+                // Default Programmatic Symbol
+                drawPaddySymbol(ctx, centerX, centerY, 120, 1);
+            }
+            
+            // "BNP" text below symbol REMOVED
+            // ctx.textAlign = "center";
+            // ctx.font = "bold 40px sans-serif";
+            // ctx.fillStyle = PRIMARY_COLOR;
+            // ctx.shadowBlur = 0;
+            // ctx.fillText("BNP", 180, height - 70);
+            
+            // --- 6. FRAME BORDER ---
+            ctx.strokeStyle = "rgba(255,255,255,0.8)";
+            ctx.lineWidth = 40;
+            ctx.strokeRect(0,0,width, height);
+        }
+
+        // --- Event Listeners ---
+
+        uploadInput.addEventListener('change', (e) => {
+            handleImageUpload(e.target.files[0], (img) => {
+                userImage = img;
+                imageX = 0; imageY = 0;
+                // Auto Scale
+                const scaleX = CANVAS_SIZE / img.width;
+                const scaleY = CANVAS_SIZE / img.height;
+                const initialScale = Math.max(scaleX, scaleY);
+                imageScale = initialScale;
+                scaleSlider.value = initialScale;
+                scaleSlider.min = initialScale * 0.1;
+                scaleSlider.max = initialScale * 3;
+                draw();
+            });
+        });
+
+        function handleImageUpload(file, callback) {
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (event) => {
+                const img = new Image();
+                img.onload = () => callback(img);
+                img.src = event.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        scaleSlider.addEventListener('input', (e) => {
+            imageScale = parseFloat(e.target.value);
+            draw();
+        });
+
+        const getPos = (e) => {
+            const rect = canvas.getBoundingClientRect();
+            const scaleX = canvas.width / rect.width;
+            const scaleY = canvas.height / rect.height;
+            let clientX = e.touches ? e.touches[0].clientX : e.clientX;
+            let clientY = e.touches ? e.touches[0].clientY : e.clientY;
+            return { x: (clientX - rect.left) * scaleX, y: (clientY - rect.top) * scaleY };
+        };
+
+        const startDrag = (e) => {
+            if (!userImage) return;
+            isDragging = true;
+            const pos = getPos(e);
+            startX = pos.x - imageX;
+            startY = pos.y - imageY;
+            e.preventDefault();
+        };
+
+        const onDrag = (e) => {
+            if (!isDragging) return;
+            e.preventDefault();
+            const pos = getPos(e);
+            imageX = pos.x - startX;
+            imageY = pos.y - startY;
+            draw();
+        };
+
+        const endDrag = () => isDragging = false;
+
+        canvas.addEventListener('mousedown', startDrag);
+        canvas.addEventListener('mousemove', onDrag);
+        canvas.addEventListener('mouseup', endDrag);
+        canvas.addEventListener('mouseleave', endDrag);
+        canvas.addEventListener('touchstart', startDrag, { passive: false });
+        canvas.addEventListener('touchmove', onDrag, { passive: false });
+        canvas.addEventListener('touchend', endDrag);
+
+        downloadBtn.addEventListener('click', () => {
+            const link = document.createElement('a');
+            link.download = 'bnp-campaign-poster-2026.png';
+            link.href = canvas.toDataURL('image/png');
+            link.click();
+        });
+
+        resetBtn.addEventListener('click', () => {
+             userImage = null;
+             imageX = 0; imageY = 0; imageScale = 1;
+             uploadInput.value = "";
+             draw();
+        });
+        
+        if (!CanvasRenderingContext2D.prototype.roundRect) {
+            CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h, r) {
+                if (w < 2 * r) r = w / 2;
+                if (h < 2 * r) r = h / 2;
+                this.beginPath();
+                this.moveTo(x + r, y);
+                this.arcTo(x + w, y, x + w, y + h, r);
+                this.arcTo(x + w, y + h, x, y + h, r);
+                this.arcTo(x, y + h, x, y, r);
+                this.arcTo(x, y, x + w, y, r);
+                this.closePath();
+                return this;
+            };
+        }
+
+        initCanvas();
+    </script>
+</body>
+</html>
